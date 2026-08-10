@@ -6,7 +6,7 @@
  * @specifier: format specifier
  * @args: variadic arguments
  *
- * Return: number of characters printed
+ * Return: number of characters printed, or -1 if unsupported
  */
 int handle_specifier(char specifier, va_list args)
 {
@@ -26,35 +26,68 @@ int handle_specifier(char specifier, va_list args)
 		i++;
 	}
 
-	return (0);
+	return (-1);
+}
+
+/**
+ * handle_percent - handles a percent conversion
+ * @format: format string
+ * @i: current position in format
+ * @args: variadic arguments
+ *
+ * Return: number of characters printed, or -1 on error
+ */
+static int handle_percent(const char *format, int *i, va_list args)
+{
+	int printed;
+
+	if (format[*i + 1] == '\0')
+		return (-1);
+
+	(*i)++;
+	printed = handle_specifier(format[*i], args);
+
+	if (printed == -1)
+	{
+		_putchar('%');
+		_putchar(format[*i]);
+		return (2);
+	}
+
+	return (printed);
 }
 
 /**
  * _printf - produces output according to a format
  * @format: format string
  *
- * Return: number of characters printed
+ * Return: number of characters printed, or -1 on error
  */
 int _printf(const char *format, ...)
 {
 	va_list args;
 	int i;
 	int count;
-
-	i = 0;
-	count = 0;
+	int printed;
 
 	if (format == NULL)
 		return (-1);
 
+	i = 0;
+	count = 0;
 	va_start(args, format);
 
 	while (format[i] != '\0')
 	{
 		if (format[i] == '%')
 		{
-			i++;
-			count += handle_specifier(format[i], args);
+			printed = handle_percent(format, &i, args);
+			if (printed == -1)
+			{
+				va_end(args);
+				return (-1);
+			}
+			count += printed;
 		}
 		else
 		{
@@ -65,6 +98,5 @@ int _printf(const char *format, ...)
 	}
 
 	va_end(args);
-
 	return (count);
 }
