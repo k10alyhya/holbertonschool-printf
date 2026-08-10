@@ -1,44 +1,70 @@
 #include "main.h"
-#include <stdarg.h>
 #include <stddef.h>
 
 /**
- * _printf - Produces output according to a format.
- * @format: A character string containing format specifiers.
+ * handle_specifier - handles a format specifier
+ * @specifier: format specifier
+ * @args: variadic arguments
  *
- * Return: The number of characters printed (currently 0).
+ * Return: number of characters printed
+ */
+int handle_specifier(char specifier, va_list args)
+{
+	format_t options[] = {
+		{'c', print_char},
+		{'s', print_string},
+		{'%', print_percent},
+		{'\0', NULL}
+	};
+	int i;
+
+	i = 0;
+	while (options[i].specifier != '\0')
+	{
+		if (options[i].specifier == specifier)
+			return (options[i].f(args));
+		i++;
+	}
+
+	return (0);
+}
+
+/**
+ * _printf - produces output according to a format
+ * @format: format string
+ *
+ * Return: number of characters printed
  */
 int _printf(const char *format, ...)
 {
-	fmt_t options[] = {
-		{'c', print_char},
-		{'s', print_string},
-		{'\0', NULL}
-	};
 	va_list args;
-	int i = 0, j;
+	int i;
+	int count;
+
+	i = 0;
+	count = 0;
 
 	if (format == NULL)
 		return (-1);
 
 	va_start(args, format);
-	while (format[i] != '\0') {
-		if (format[i] == '%') {
+
+	while (format[i] != '\0')
+	{
+		if (format[i] == '%')
+		{
 			i++;
-			j = 0;
-			while (options[j].type != '\0') {
-				if (options[j].type == format[i]) {
-					options[j].f(args);
-					break;
-				}
-				j++;
-			}
-		} else {
+			count += handle_specifier(format[i], args);
+		}
+		else
+		{
 			_putchar(format[i]);
+			count++;
 		}
 		i++;
 	}
+
 	va_end(args);
 
-	return (0);
+	return (count);
 }

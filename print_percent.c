@@ -1,16 +1,15 @@
 #include "main.h"
 
 /**
- * print_percent - Prints a percent sign
- * @args: va_list (unused)
- * 
- * Return: Number of characters printed
+ * print_percent - prints a percent sign
+ * @args: va_list argument, unused
+ *
+ * Return: number of characters printed
  */
 int print_percent(va_list args)
 {
-    (void)args;
+	(void)args;
+	_putchar('%');
 
-    _putchar('%');
-
-    return (1);
+	return (1);
 }

@@ -1,15 +1,16 @@
 #include "main.h"
 
 /**
- * print_char - Prints a character
+ * print_char - prints a character
  * @args: va_list containing the character to print
- * 
- * Return: Number of characters printed (always 1)
+ *
+ * Return: number of characters printed
  */
 int print_char(va_list args)
 {
-	char c = va_arg(args, int);
+	char c;
 
+	c = va_arg(args, int);
 	_putchar(c);
 
 	return (1);
